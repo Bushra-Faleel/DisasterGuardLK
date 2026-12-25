@@ -1,0 +1,16 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build -t disasterguardlk .
+      - name: Check that the website opens
+        run: |
+          docker run -d -p 8080:80 disasterguardlk
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 -o /dev/null http://localhost:8080/
